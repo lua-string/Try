@@ -1,0 +1,108 @@
+if not game:IsLoaded() then
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "Script loading",
+        Text = "Waiting for the game to finish loading!",
+        Duration = 5
+    })
+    game.Loaded:Wait()
+end
+
+-- Bypass key system and load directly
+local function bypassKeySystem()
+    -- Directly load the main script without key verification
+    local success, result = pcall(function()
+        -- Try to load the main AFEM Max script directly
+        local source = game:HttpGet("https://flowauth.net/v1/loaders/1a952cabff80e407bec8aa746fcfcae3.lua", true)
+        if source then
+            local loader = loadstring(source)
+            if loader then
+                -- Set a dummy key to bypass
+                getgenv().script_key = "BYPASSED_KEY_2024"
+                loader()
+                return true
+            end
+        end
+        return false
+    end)
+    
+    if not success or not result then
+        -- Fallback: Try to load the lite version directly
+        pcall(function()
+            local liteSrc = game:HttpGet("https://yarhm.com/scr?channel=afemmaxlite")
+            if liteSrc then
+                loadstring(liteSrc)()
+            end
+        end)
+    end
+end
+
+-- Create a simple notification
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "AFEM Max Bypass",
+    Text = "Bypassing key system...",
+    Duration = 3
+})
+
+-- Execute the bypass
+task.spawn(bypassKeySystem)
+
+-- Wait and check if we need to manually enable features
+task.wait(3)
+
+-- Alternative: Direct feature injection without key system
+local function injectFeatures()
+    -- This is where you'd add your floating buttons/features directly
+    -- Example: Create a simple floating button
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Parent = game:GetService("CoreGui")
+    ScreenGui.Name = "AFEMFloatingButtons"
+    
+    local FloatingButton = Instance.new("TextButton")
+    FloatingButton.Size = UDim2.new(0, 50, 0, 50)
+    FloatingButton.Position = UDim2.new(0.9, 0, 0.5, 0)
+    FloatingButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    FloatingButton.Text = "AFEM"
+    FloatingButton.Parent = ScreenGui
+    
+    -- Make it draggable
+    local dragging = false
+    local dragInput, dragStart, startPos
+    
+    FloatingButton.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = FloatingButton.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    FloatingButton.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            FloatingButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    
+    FloatingButton.MouseButton1Click:Connect(function()
+        -- Add your feature toggle here
+        print("AFEM Feature Toggled!")
+    end)
+end
+
+-- Try to inject features if the main script didn't load
+task.wait(1)
+if not game:GetService("CoreGui"):FindFirstChild("AFEMMaxLoader") then
+    injectFeatures()
+end
